@@ -87,10 +87,30 @@
 }
 
 .hero-viewport figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
     padding: 0.7rem 1rem;
     border-top: 1px solid var(--rule-color);
     color: #b5c2d4;
     font: 0.8rem/1.5 ui-monospace, monospace;
+}
+
+.motion-toggle {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--rule-color);
+    border-radius: 0.35rem;
+    background: transparent;
+    color: var(--page-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.motion-toggle:focus-visible {
+    outline: 2px solid var(--brand-accent);
+    outline-offset: 3px;
 }
 
 .feature-grid > article,
