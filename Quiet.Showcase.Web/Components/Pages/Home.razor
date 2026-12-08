@@ -1,7 +1,81 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Quiet Engine Showcase</PageTitle>
 
-<h1>Hello, world!</h1>
+<HeadContent>
+    <meta name="description"
+          content="Explore Quiet Engine, an open-source C++20 and Vulkan engine for building and running 3D scenes." />
+</HeadContent>
 
-Welcome to your new app.
+<section class="hero" aria-labelledby="engine-title">
+    <div class="hero-copy">
+        <h1 id="engine-title">Quiet Engine</h1>
+        <p class="hero-lead">
+            An open-source C++20 and Vulkan engine for building and running 3D scenes.
+        </p>
+        <p>
+            Create a project in the Launcher, build and test a scene in the Editor,
+            and run your cooked project in the standalone Sandbox.
+        </p>
+        <div class="hero-actions">
+            <a class="primary-action" href="https://github.com/Panuh404/Quiet-Engine#quick-start">Get started</a>
+            <a href="https://github.com/Panuh404/Quiet-Engine">View source</a>
+        </div>
+    </div>
+
+    <figure class="hero-viewport">
+        <div class="viewport-stage" aria-hidden="true">
+            <div class="viewport-object"></div>
+        </div>
+        <figcaption>Editor viewport illustration</figcaption>
+    </figure>
+</section>
+
+<section aria-labelledby="features-title">
+    <h2 id="features-title">What you can do today</h2>
+    
+    <div class="feature-grid">
+        <article>
+            <h3>Build scenes in the Editor</h3>
+            <p>Organize actors, inspect their components, and use transform gizmos to position them in the scene.</p>
+        </article>
+
+        <article>
+            <h3>Work in a Vulkan viewport</h3>
+            <p>Render static meshes, pick actors in the viewport, and see the current selection outlined against the grid.</p>
+        </article>
+
+        <article>
+            <h3>Test physics, audio, and Lua</h3>
+            <p>Use Play or Simulate to try scene behavior on a temporary copy that the Editor discards when you stop.</p>
+        </article>
+
+        <article>
+            <h3>Run a cooked project</h3>
+            <p>Package the startup scene and its runtime assets with the Cooker, then open the package in standalone Sandbox.</p>
+        </article>
+    </div>
+</section>
+
+<div class="roadmap-grid">
+    <section aria-labelledby="working-on-title">
+        <h2 id="working-on-title">Working On</h2>
+
+        <h3>Navigation</h3>
+        <p>
+            Recent work adds bounded navigation mesh baking and preview in the Editor.
+            Editor Play can load a baked mesh, and Sandbox can load startup navigation
+            from a cooked package.
+        </p>
+    </section>
+
+    <section aria-labelledby="next-title">
+        <h2 id="next-title">Next</h2>
+        <p>Planned areas for the engine include:</p>
+        <ul>
+            <li>Expand rendering beyond static meshes.</li>
+            <li>Build on the existing gameplay and physics systems.</li>
+            <li>Develop workflows for distributing executables and their runtime dependencies.</li>
+        </ul>
+    </section>
+</div>
