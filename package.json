@@ -1,0 +1,10 @@
+{
+  "name": "quiet-showcase",
+  "private": true,
+  "scripts": {
+    "prepare": "node scripts/prepare-graphics.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

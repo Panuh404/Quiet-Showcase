@@ -24,10 +24,11 @@
     </div>
 
     <figure class="hero-viewport">
-        <div class="viewport-stage" aria-hidden="true">
+        <quiet-viewport class="viewport-stage" aria-hidden="true">
             <div class="viewport-object"></div>
-        </div>
-        <figcaption>Editor viewport illustration</figcaption>
+            <canvas class="viewport-canvas" hidden></canvas>
+        </quiet-viewport>
+        <figcaption>Editor viewport illustration <span data-renderer></span></figcaption>
     </figure>
 </section>
 

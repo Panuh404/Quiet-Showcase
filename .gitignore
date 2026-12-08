@@ -2,3 +2,7 @@
 [Bb]in/
 [Oo]bj/
 *.user
+*.tmp
+
+node_modules/
+Quiet.Showcase.Web/wwwroot/vendor/three/
