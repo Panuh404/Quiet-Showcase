@@ -1,5 +1,5 @@
 ﻿import {
-    Color, ExtrudeGeometry, GridHelper, HemisphereLight, Mesh,
+    Color, ExtrudeGeometry, GridHelper, HemisphereLight, Mesh, Spherical,
     MeshStandardMaterial, PerspectiveCamera, RenderPipeline, Scene, Shape, WebGPURenderer,
 } from '../vendor/three/three.webgpu.js';
 
@@ -25,7 +25,6 @@ async function renderPreview(stage, signal)
 {
     const canvas = stage.querySelector('canvas');
     const fallback = stage.querySelector('.viewport-object');
-    const status = stage.closest('figure').querySelector('[data-renderer]');
     const renderer = new WebGPURenderer({ canvas, antialias: true });
 
     try
@@ -67,50 +66,18 @@ async function renderPreview(stage, signal)
     const glow = renderer.backend.isWebGPUBackend ? createLogoBloom(renderer, scene, camera) : null;
     const renderFrame = glow ? glow.render : () => renderer.render(scene, camera);
 
-    const motionButton = stage.closest('figure').querySelector('[data-motion-toggle]');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const radius = Math.hypot(camera.position.x, camera.position.z);
-    let angle = Math.atan2(camera.position.x, camera.position.z);
-    let visible = false;
-    let paused = false;
-    let frameId = null;
-    let previousTime = null;
+    const orbit = new Spherical().setFromVector3(
+        camera.position.clone().sub(logo.position),
+    );
+    let drag = null;
 
-    function drawOrbit(now)
-    {
-        const seconds = previousTime === null ? 0 : Math.min((now - previousTime) / 1000, 0.1);
-        previousTime = now;
+    function moveCamera(horizontal, vertical) {
+        orbit.theta += horizontal;
+        orbit.phi = Math.max(Math.PI / 12, Math.min(17 * Math.PI / 36, orbit.phi + vertical));
 
-        angle += seconds * 0.22;
-        camera.position.x = Math.sin(angle) * radius;
-        camera.position.z = Math.cos(angle) * radius;
+        camera.position.setFromSpherical(orbit).add(logo.position);
         camera.lookAt(logo.position);
         renderFrame();
-
-        frameId = requestAnimationFrame(drawOrbit);
-    }
-
-    function stopOrbit()
-    {
-        if (frameId !== null) {
-            cancelAnimationFrame(frameId);
-            frameId = null;
-        }
-
-        previousTime = null;
-    }
-
-    function syncOrbit()
-    {
-        motionButton.hidden = canvas.hidden || reducedMotion.matches;
-        const shouldAnimate = !motionButton.hidden && !paused && visible && !document.hidden;
-
-        if (!shouldAnimate) {
-            stopOrbit();
-        }
-        else if (frameId === null) {
-            frameId = requestAnimationFrame(drawOrbit);
-        }
     }
 
     const resize = new ResizeObserver(() => {
@@ -124,37 +91,51 @@ async function renderPreview(stage, signal)
 
         fallback.hidden = true;
         canvas.hidden = false;
-        status.textContent = renderer.backend.isWebGPUBackend ? '· WebGPU' : '· WebGL 2';
-        syncOrbit();
     });
 
-    const visibility = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        syncOrbit();
-    });
+    canvas.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'mouse' || event.button !== 0 || drag) return;
 
-    motionButton.addEventListener('click', () => {
-        paused = !paused;
-        motionButton.textContent = paused ? 'Resume motion' : 'Pause motion';
-        syncOrbit();
+        canvas.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     }, { signal });
 
-    reducedMotion.addEventListener('change', syncOrbit, { signal });
-    document.addEventListener('visibilitychange', syncOrbit, { signal });
+    canvas.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        moveCamera(-dx * 0.008, -dy * 0.008);
+    }, { signal });
+
+    canvas.addEventListener('lostpointercapture', event => {
+        if (drag?.id === event.pointerId) drag = null;
+    }, { signal });
+
+    const arrowMovement = new Map([
+        ['ArrowLeft', [-0.12, 0]],
+        ['ArrowRight', [0.12, 0]],
+        ['ArrowUp', [0, -0.12]],
+        ['ArrowDown', [0, 0.12]],
+    ]);
+
+    canvas.addEventListener('keydown', event => {
+        const movement = arrowMovement.get(event.key);
+        if (!movement || event.altKey || event.ctrlKey || event.metaKey) return;
+
+        event.preventDefault();
+        moveCamera(...movement);
+    }, { signal });
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     resize.observe(stage);
-    visibility.observe(stage);
 
     signal.addEventListener('abort', () => {
-        stopOrbit();
-        visibility.disconnect();
         resize.disconnect();
-        motionButton.hidden = true;
-        motionButton.textContent = 'Pause motion';
         canvas.hidden = true;
         fallback.hidden = false;
-        status.textContent = '';
 
         logo.geometry.dispose();
         logo.material.dispose();

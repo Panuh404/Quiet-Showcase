@@ -24,16 +24,13 @@
     </div>
 
     <figure class="hero-viewport">
-        <quiet-viewport class="viewport-stage" aria-hidden="true">
-            <div class="viewport-object"></div>
-            <canvas class="viewport-canvas" hidden></canvas>
+        <quiet-viewport class="viewport-stage">
+            <div class="viewport-object" aria-hidden="true"></div>
+            <canvas class="viewport-canvas"
+                    tabindex="0"
+                    aria-label="3D Quiet Engine logo. Use the arrow keys to orbit."
+                    hidden></canvas>
         </quiet-viewport>
-        <figcaption>
-            <span>Editor viewport illustration <span data-renderer></span></span>
-            <button class="motion-toggle" type="button" data-motion-toggle hidden>
-                Pause motion
-            </button>
-        </figcaption>
     </figure>
 </section>
 
